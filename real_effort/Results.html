@@ -1,0 +1,13 @@
+{{ block title }}実験終了{{ endblock }}
+
+{{ block content }}
+    <div class="alert alert-info">
+        実験お疲れ様でした。
+    </div>
+
+    <p>あなたの正解数: <strong>{{ score }} 問</strong></p>
+    <p>休憩時間の合計: <strong>{{ break_time }} 秒</strong></p>
+    <p>あなたの報酬: <strong>{{ payoff }}</strong></p>
+
+    {{ next_button }}
+{{ endblock }}

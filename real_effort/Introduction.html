@@ -1,0 +1,30 @@
+{{ block title }}実験の説明{{ endblock }}
+
+{{ block content }}
+<div class="card m-3">
+    <div class="card-body">
+        <h3>ルール</h3>
+        <ul>
+            <li>これから20分間、足し算課題に取り組んでいただきます。</li>
+            <li>課題は「2桁の数字5つの足し算」です。</li>
+            <li>画面上の「Browse」ボタンを押すと、いつでも休憩（ネットサーフィン）が可能です。「Work」ボタンで作業に戻れます。</li>
+        </ul>
+
+        <div class="alert alert-primary text-center mt-4" role="alert" style="border: 2px solid #004085;">
+            <h4 class="alert-heading" style="font-weight: bold; margin-bottom: 15px;">【重要】あなたの報酬条件</h4>
+            <p style="font-size: 1.5rem; font-weight: bold; color: #002752; margin: 0;">
+                {{ wage_text }}
+            </p>
+            <hr>
+            <p class="mb-0" style="font-size: 0.9rem;">
+                ※この条件に基づいて謝金が計算されます。
+            </p>
+        </div>
+        </div>
+</div>
+
+<div class="text-center">
+    {{ next_button }}
+</div>
+
+{{ endblock }}

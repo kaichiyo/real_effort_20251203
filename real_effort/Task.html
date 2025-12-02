@@ -1,0 +1,134 @@
+{{ block title }}計算タスク{{ endblock }}
+
+{{ block content }}
+
+<style>
+    .task-container {
+        text-align: center;
+        margin-top: 20px;
+        padding: 30px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+    }
+    .math-problem {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        font-family: monospace;
+    }
+    #leisure-interface {
+        display: none;
+        width: 100%;
+        height: 600px;
+        border: 1px solid #ccc;
+    }
+    iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+    .feedback {
+        height: 20px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div align="right">残り時間: <span class="otree-timer__time-left"></span></div>
+
+<div class="d-flex justify-content-between mb-3">
+    <button type="button" id="btn-work" class="btn btn-primary" onclick="switchToWork()" disabled>Work (作業)</button>
+    <button type="button" id="btn-browse" class="btn btn-secondary" onclick="switchToLeisure()">Browse (休憩)</button>
+</div>
+
+<div id="work-interface" class="task-container">
+    <h4>足し算をしてください</h4>
+    <p>正解数: <span id="score-display">{{ score }}</span></p>
+    <div id="feedback-msg" class="feedback"></div>
+    <div class="math-problem" id="problem-display">{{ problem }} = ?</div>
+    <input type="number" id="answer-input" class="form-control d-inline-block" style="width: 150px;" autofocus>
+    <button type="button" onclick="sendAnswer()" class="btn btn-success">回答</button>
+</div>
+
+<div id="leisure-interface">
+    <iframe src="https://ja.m.wikipedia.org/wiki/メインページ"></iframe>
+</div>
+
+<script>
+    // --- 時間計測用変数 ---
+    let breakStartTime = 0;
+
+    // --- 休憩モードへ切り替え ---
+    function switchToLeisure() {
+        // 現在時刻を記録（ミリ秒）
+        breakStartTime = Date.now();
+
+        document.getElementById('work-interface').style.display = 'none';
+        document.getElementById('leisure-interface').style.display = 'block';
+        
+        toggleButtons(true);
+    }
+
+    // --- 作業モードへ切り替え ---
+    function switchToWork() {
+        // 休憩していた時間を計算 (今の時間 - 開始時間) / 1000 で秒に変換
+        let now = Date.now();
+        if (breakStartTime > 0) {
+            let duration = (now - breakStartTime) / 1000;
+            
+            // サーバーに休憩時間を送信（保存するため）
+            liveSend({'break_duration': duration});
+            
+            breakStartTime = 0; // リセット
+        }
+
+        document.getElementById('leisure-interface').style.display = 'none';
+        document.getElementById('work-interface').style.display = 'block';
+
+        toggleButtons(false);
+        document.getElementById('answer-input').focus();
+    }
+
+    function toggleButtons(isLeisure) {
+        document.getElementById('btn-work').disabled = !isLeisure;
+        document.getElementById('btn-work').className = isLeisure ? 'btn btn-primary' : 'btn btn-secondary';
+        
+        document.getElementById('btn-browse').disabled = isLeisure;
+        document.getElementById('btn-browse').className = isLeisure ? 'btn btn-secondary' : 'btn btn-primary';
+    }
+
+    // --- 回答送信 ---
+    let answerInput = document.getElementById('answer-input');
+    answerInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") sendAnswer();
+    });
+
+    function sendAnswer() {
+        let val = answerInput.value;
+        if (val === "") return;
+        liveSend({'answer': val});
+        answerInput.value = '';
+    }
+
+    // --- サーバーからの返信処理 ---
+    function liveRecv(data) {
+        // 問題更新のメッセージの場合のみ処理
+        if (data.type === 'problem_update' && data.status === 'ok') {
+            document.getElementById('problem-display').innerText = data.new_problem + " = ?";
+            document.getElementById('score-display').innerText = data.score;
+            
+            let fb = document.getElementById('feedback-msg');
+            if (data.is_correct) {
+                fb.style.color = 'green';
+                fb.innerText = '正解！';
+            } else {
+                fb.style.color = 'red';
+                fb.innerText = '不正解...';
+            }
+            setTimeout(() => { fb.innerText = ''; }, 1000);
+        }
+    }
+</script>
+
+{{ endblock }}
